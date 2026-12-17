@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ESP32-S3 RF/NFC toolkit — wiring map</title>
+<meta name="claude:search" content="Electrical wiring map for a handheld ESP32-S3 wireless/NFC toolkit: power rails from a 5V-to-3.3V buck converter, SPI bus topology linking a CC1101, two E01-2G4M27D NRF24 modules, a PN5180 NFC reader, an SD card, and an ST7789V3 display, plus button and IR GPIO assignments. Shows a block diagram of power and SPI bus routing and a full pin-and-component reference table. Resembles a hobby-electronics schematic or BOM/pinout sheet.">
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f6f7; --panel2: #eceef0; --text: #1a1a1a; --sub: #5a5a5a;
+    --line: #8a8a8a; --power33: #1d6fb8; --power5: #c23b22; --gnd: #4a4a4a;
+    --box: #ffffff; --box-border: #c7c7c9; --accent: #0f6e56; --accent2: #993c1d;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15161a; --panel: #1d1f24; --panel2: #24262c; --text: #e8e8ea; --sub: #a3a3a8;
+      --line: #8a8a90; --power33: #6fb3ec; --power5: #ef8a73; --gnd: #a9a9ae;
+      --box: #1d1f24; --box-border: #3a3c42; --accent: #5dcaa5; --accent2: #f0997b;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15161a; --panel: #1d1f24; --panel2: #24262c; --text: #e8e8ea; --sub: #a3a3a8;
+    --line: #8a8a90; --power33: #6fb3ec; --power5: #ef8a73; --gnd: #a9a9ae;
+    --box: #1d1f24; --box-border: #3a3c42; --accent: #5dcaa5; --accent2: #f0997b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--sub); font-size: 13px; margin: 0 0 24px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 36px 0 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--sub); margin-bottom: 18px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .diagram { background: var(--panel); border: 1px solid var(--box-border); border-radius: 12px; padding: 10px; overflow-x: auto; }
+  svg { display: block; min-width: 1100px; width: 100%; height: auto; }
+  .box { fill: var(--box); stroke: var(--box-border); stroke-width: 1; rx: 8; }
+  .boxlabel { font-size: 13px; font-weight: 600; fill: var(--text); }
+  .boxsub { font-size: 10.5px; fill: var(--sub); }
+  .wire33 { stroke: var(--power33); stroke-width: 2; fill: none; }
+  .wire5 { stroke: var(--power5); stroke-width: 2; fill: none; }
+  .wirebus { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+  .wirectl { stroke: var(--line); stroke-width: 1.2; fill: none; stroke-dasharray: 3 3; }
+  .pinlabel { font-size: 10px; fill: var(--sub); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--box-border); vertical-align: top; }
+  th { color: var(--sub); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; background: var(--panel2); }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 600; }
+  .tag-33 { background: rgba(29,111,184,0.15); color: var(--power33); }
+  .tag-5 { background: rgba(194,59,34,0.15); color: var(--power5); }
+  .tag-bus { background: rgba(15,110,86,0.15); color: var(--accent); }
+  .tag-gnd { background: rgba(74,74,74,0.15); color: var(--gnd); }
+  .note { background: var(--panel); border: 1px solid var(--box-border); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: var(--sub); margin: 16px 0; }
+  .note b { color: var(--text); }
+  .grid-tables { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .tcard { background: var(--panel); border: 1px solid var(--box-border); border-radius: 12px; padding: 4px 4px 0; overflow-x: auto; }
+  .tcard h3 { font-size: 13px; font-weight: 600; margin: 10px 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ESP32-S3 RF/NFC toolkit — wiring map</h1>
+  <p class="sub">Power routing, SPI bus topology, and full pin reference for the build: ESP32-S3, ST7789V3 display, CC1101, 2× E01-2G4M27D, PN5180, SD card, IR RX/TX, 3 buttons.</p>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:var(--power33)"></i>3.3V rail</span>
+    <span><i class="swatch" style="background:var(--power5)"></i>5V rail</span>
+    <span><i class="swatch" style="background:var(--accent)"></i>Shared SPI bus 2</span>
+    <span><i class="swatch" style="background:var(--line);border-top:2px dashed var(--line);height:0"></i>Dedicated / control lines</span>
+  </div>
+
+  <div class="diagram">
+  <svg viewBox="0 0 1120 760" role="img">
+    <title>Block diagram of power and SPI wiring</title>
+    <desc>Shows 5V source feeding a buck converter and the PN5180 directly; the buck's 3.3V rail feeding the ESP32-S3 and all other modules; the ESP32-S3 connecting to the display over a dedicated SPI bus and to CC1101, two NRF24 modules, the PN5180, and SD card over a shared SPI bus; plus buttons and IR lines.</desc>
+
+    <!-- Power source -->
+    <rect class="box" x="30" y="30" width="160" height="56" rx="8"/>
+    <text class="boxlabel" x="110" y="52" text-anchor="middle">5V source</text>
+    <text class="boxsub" x="110" y="70" text-anchor="middle">USB or battery+boost</text>
+
+    <!-- Buck converter -->
+    <rect class="box" x="30" y="140" width="160" height="66" rx="8"/>
+    <text class="boxlabel" x="110" y="163" text-anchor="middle">Buck 5V→3.3V</text>
+    <text class="boxsub" x="110" y="180" text-anchor="middle">470µF bulk at output</text>
+    <text class="boxsub" x="110" y="194" text-anchor="middle">sized ≥1.5–2A</text>
+
+    <!-- 5V source -> buck -->
+    <path class="wire5" d="M110 86 L110 140" marker-end="url(#a5)"/>
+    <!-- 5V source -> PN5180 direct (goes across) -->
+    <path class="wire5" d="M190 58 L 760 58 L 760 470" marker-end="url(#a5)"/>
+    <text class="pinlabel" x="420" y="50">5V rail → PN5180 VIN (direct, no boost needed)</text>
+
+    <!-- 3.3V rail trunk, vertical then horizontal -->
+    <path class="wire33" d="M190 173 L 250 173" />
+    <path class="wire33" d="M250 173 L 250 400" />
+    <text class="pinlabel" x="196" y="166">3.3V rail</text>
+
+    <!-- ESP32-S3 core -->
+    <rect class="box" x="250" y="400" width="190" height="150" rx="10"/>
+    <text class="boxlabel" x="345" y="428" text-anchor="middle">ESP32-S3</text>
+    <text class="boxsub" x="345" y="446" text-anchor="middle">core MCU</text>
+    <text class="boxsub" x="345" y="464" text-anchor="middle">brownout trips ~2.9–3.0V</text>
+    <text class="boxsub" x="345" y="480" text-anchor="middle">decouple 3.3V pin: 100nF</text>
+    <text class="boxsub" x="345" y="496" text-anchor="middle">+ 10µF close to pin</text>
+    <path class="wire33" d="M250 400 L250 475 L250 475" />
+
+    <!-- 3.3V rail continues to feed everything: draw a long horizontal rail -->
+    <path class="wire33" d="M250 475 L 760 475" marker-end="url(#a33)"/>
+    <text class="pinlabel" x="500" y="468">3.3V rail also feeds display, CC1101, both NRF24s, SD card, buttons, IR</text>
+
+    <!-- Display bus (dedicated SPI1) -->
+    <rect class="box" x="490" y="80" width="210" height="80" rx="8"/>
+    <text class="boxlabel" x="595" y="104" text-anchor="middle">ST7789V3 display</text>
+    <text class="boxsub" x="595" y="122" text-anchor="middle">SCK12 MOSI11 CS10</text>
+    <text class="boxsub" x="595" y="138" text-anchor="middle">DC9 RST8 BLK14</text>
+    <text class="boxsub" x="595" y="154" text-anchor="middle">dedicated SPI bus 1</text>
+    <path class="wirectl" d="M440 420 L 460 420 L 460 120 L 490 120" marker-end="url(#actl)"/>
+
+    <!-- Shared SPI bus 2 trunk -->
+    <path class="wirebus" d="M440 440 L 780 440" />
+    <path class="wirebus" d="M780 440 L 780 700" />
+    <text class="pinlabel" x="786" y="432">Shared SPI bus 2 — SCK4 / MOSI5 / MISO6</text>
+
+    <!-- CC1101 -->
+    <rect class="box" x="840" y="220" width="230" height="74" rx="8"/>
+    <text class="boxlabel" x="955" y="244" text-anchor="middle">CC1101</text>
+    <text class="boxsub" x="955" y="262" text-anchor="middle">CS7 · GDO0 42 · GDO2 2 (opt.)</text>
+    <text class="boxsub" x="955" y="278" text-anchor="middle">Sub-GHz, 3.3V</text>
+    <path class="wirebus" d="M780 254 L 840 254" marker-end="url(#abus)"/>
+
+    <!-- NRF24 #1 -->
+    <rect class="box" x="840" y="310" width="230" height="78" rx="8"/>
+    <text class="boxlabel" x="955" y="334" text-anchor="middle">E01-2G4M27D #1</text>
+    <text class="boxsub" x="955" y="352" text-anchor="middle">CS15 · CE38 · IRQ40</text>
+    <text class="boxsub" x="955" y="368" text-anchor="middle">decouple: 10µF + 100nF at VCC</text>
+    <path class="wirebus" d="M780 348 L 840 348" marker-end="url(#abus)"/>
+
+    <!-- NRF24 #2 -->
+    <rect class="box" x="840" y="404" width="230" height="78" rx="8"/>
+    <text class="boxlabel" x="955" y="428" text-anchor="middle">E01-2G4M27D #2</text>
+    <text class="boxsub" x="955" y="446" text-anchor="middle">CS16 · CE39 · IRQ41</text>
+    <text class="boxsub" x="955" y="462" text-anchor="middle">decouple: 10µF + 100nF at VCC</text>
+    <path class="wirebus" d="M780 442 L 840 442" marker-end="url(#abus)"/>
+
+    <!-- PN5180 -->
+    <rect class="box" x="840" y="498" width="230" height="86" rx="8"/>
+    <text class="boxlabel" x="955" y="520" text-anchor="middle">PN5180</text>
+    <text class="boxsub" x="955" y="538" text-anchor="middle">NSS17 · BUSY1 · RST3</text>
+    <text class="boxsub" x="955" y="554" text-anchor="middle">VIN = 5V rail (not 3.3V)</text>
+    <text class="boxsub" x="955" y="570" text-anchor="middle">220µF + 100nF at VIN</text>
+    <path class="wirebus" d="M780 540 L 840 540" marker-end="url(#abus)"/>
+    <path class="wire5" d="M760 470 L760 540 L 840 540" />
+
+    <!-- SD card -->
+    <rect class="box" x="840" y="600" width="230" height="64" rx="8"/>
+    <text class="boxlabel" x="955" y="622" text-anchor="middle">SD card</text>
+    <text class="boxsub" x="955" y="640" text-anchor="middle">CS18 · 3.3V only</text>
+    <path class="wirebus" d="M780 632 L 840 632" marker-end="url(#abus)"/>
+
+    <!-- Buttons -->
+    <rect class="box" x="30" y="610" width="180" height="78" rx="8"/>
+    <text class="boxlabel" x="120" y="634" text-anchor="middle">Buttons</text>
+    <text class="boxsub" x="120" y="652" text-anchor="middle">Up 47 · Down 48 · Select 2</text>
+    <text class="boxsub" x="120" y="668" text-anchor="middle">internal pull-up, to GND</text>
+    <path class="wirectl" d="M250 540 L 250 649 L 210 649" marker-end="url(#actl)"/>
+
+    <!-- IR -->
+    <rect class="box" x="250" y="610" width="180" height="78" rx="8"/>
+    <text class="boxlabel" x="340" y="634" text-anchor="middle">IR RX / TX</text>
+    <text class="boxsub" x="340" y="652" text-anchor="middle">RX GPIO13 · TX GPIO21</text>
+    <text class="boxsub" x="340" y="668" text-anchor="middle">RMT peripheral, 3.3V</text>
+    <path class="wirectl" d="M345 550 L 345 610" marker-end="url(#actl)"/>
+
+    <defs>
+      <marker id="a33" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker>
+      <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker>
+      <marker id="abus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker>
+      <marker id="actl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker>
+    </defs>
+  </svg>
+  </div>
+
+  <h2>Full pin &amp; component reference</h2>
+  <div class="grid-tables">
+
+    <div class="tcard">
+      <h3>Power</h3>
+      <table>
+        <tr><th>Net</th><th>From</th><th>To</th><th>Components</th></tr>
+        <tr><td><span class="tag tag-5">5V</span></td><td>USB / battery+boost</td><td>Buck input, PN5180 VIN</td><td>—</td></tr>
+        <tr><td><span class="tag tag-33">3.3V</span></td><td>Buck output</td><td>ESP32-S3 3.3V pin, display, CC1101, both NRF24, SD card, buttons, IR</td><td>470µF electrolytic at buck output; 100nF ceramic + 10µF at ESP32-S3 3.3V pin</td></tr>
+        <tr><td><span class="tag tag-gnd">GND</span></td><td>all modules</td><td>single common ground point</td><td>—</td></tr>
+        <tr><td>Decoupling (per module)</td><td colspan="3">100nF ceramic at every module's VCC pin, placed as close to the pin as possible. Each E01-2G4M27D additionally gets a 10µF electrolytic/tantalum at its VCC for the TX current spikes. PN5180 gets a 220µF at its 5V VIN.</td></tr>
+      </table>
+    </div>
+
+    <div class="tcard">
+      <h3>ESP32-S3 pin assignments</h3>
+      <table>
+        <tr><th>Pin</th><th>Function</th><th>Bus</th><th>Notes</th></tr>
+        <tr><td>GPIO8</td><td>Display RST</td><td><span class="tag tag-bus">SPI1</span></td><td>—</td></tr>
+        <tr><td>GPIO9</td><td>Display DC</td><td><span class="tag tag-bus">SPI1</span></td><td>—</td></tr>
+        <tr><td>GPIO10</td><td>Display CS</td><td><span class="tag tag-bus">SPI1</span></td><td>—</td></tr>
+        <tr><td>GPIO11</td><td>Display MOSI</td><td><span class="tag tag-bus">SPI1</span></td><td>—</td></tr>
+        <tr><td>GPIO12</td><td>Display SCK</td><td><span class="tag tag-bus">SPI1</span></td><td>—</td></tr>
+        <tr><td>GPIO14</td><td>Display backlight</td><td>—</td><td>PWM dimmable</td></tr>
+        <tr><td>GPIO4</td><td>Shared SCK</td><td><span class="tag tag-bus">SPI2</span></td><td>CC1101, NRF24×2, PN5180, SD card</td></tr>
+        <tr><td>GPIO5</td><td>Shared MOSI</td><td><span class="tag tag-bus">SPI2</span></td><td>same bus as above</td></tr>
+        <tr><td>GPIO6</td><td>Shared MISO</td><td><span class="tag tag-bus">SPI2</span></td><td>same bus as above</td></tr>
+        <tr><td>GPIO7</td><td>CC1101 CS</td><td><span class="tag tag-bus">SPI2</span></td><td>—</td></tr>
+        <tr><td>GPIO15</td><td>NRF24 #1 CS</td><td><span class="tag tag-bus">SPI2</span></td><td>—</td></tr>
+        <tr><td>GPIO16</td><td>NRF24 #2 CS</td><td><span class="tag tag-bus">SPI2</span></td><td>—</td></tr>
+        <tr><td>GPIO17</td><td>PN5180 NSS</td><td><span class="tag tag-bus">SPI2</span></td><td>—</td></tr>
+        <tr><td>GPIO18</td><td>SD card CS</td><td><span class="tag tag-bus">SPI2</span></td><td>—</td></tr>
+        <tr><td>GPIO38</td><td>NRF24 #1 CE</td><td>—</td><td>—</td></tr>
+        <tr><td>GPIO39</td><td>NRF24 #2 CE</td><td>—</td><td>—</td></tr>
+        <tr><td>GPIO40</td><td>NRF24 #1 IRQ</td><td>—</td><td>optional, polling also works</td></tr>
+        <tr><td>GPIO41</td><td>NRF24 #2 IRQ</td><td>—</td><td>optional</td></tr>
+        <tr><td>GPIO42</td><td>CC1101 GDO0</td><td>—</td><td>—</td></tr>
+        <tr><td>GPIO1</td><td>PN5180 BUSY</td><td>—</td><td>poll before each SPI transaction</td></tr>
+        <tr><td>GPIO3</td><td>PN5180 RST</td><td>—</td><td>—</td></tr>
+        <tr><td>GPIO13</td><td>IR receiver</td><td>—</td><td>RMT RX channel</td></tr>
+        <tr><td>GPIO21</td><td>IR transmitter</td><td>—</td><td>RMT TX channel</td></tr>
+        <tr><td>GPIO47</td><td>Button: Up</td><td>—</td><td>internal pull-up, switch to GND</td></tr>
+        <tr><td>GPIO48</td><td>Button: Down</td><td>—</td><td>internal pull-up, switch to GND</td></tr>
+        <tr><td>GPIO2</td><td>Button: Select</td><td>—</td><td>internal pull-up, switch to GND</td></tr>
+      </table>
+    </div>
+
+    <div class="tcard">
+      <h3>Capacitors &amp; resistors</h3>
+      <table>
+        <tr><th>Component</th><th>Value</th><th>Placement</th><th>Purpose</th></tr>
+        <tr><td>Electrolytic</td><td>470µF</td><td>buck converter 3.3V output</td><td>bulk smoothing for transient loads</td></tr>
+        <tr><td>Electrolytic</td><td>220µF</td><td>PN5180 5V VIN</td><td>smooths RF-field current pulses</td></tr>
+        <tr><td>Electrolytic/tantalum</td><td>10µF</td><td>each E01-2G4M27D VCC (×2)</td><td>covers TX current spikes</td></tr>
+        <tr><td>Ceramic</td><td>100nF</td><td>VCC pin of every module (display, CC1101, NRF24×2, PN5180, SD card, ESP32-S3)</td><td>high-frequency decoupling, place at the pin</td></tr>
+        <tr><td>Ceramic (optional)</td><td>100nF</td><td>across each button, pin to GND</td><td>hardware debounce if software debounce isn't enough</td></tr>
+        <tr><td>Resistor</td><td>none required</td><td>buttons</td><td>use ESP32-S3 internal pull-ups (INPUT_PULLUP) instead of external resistors</td></tr>
+        <tr><td>Resistor</td><td>series, value per LED datasheet</td><td>IR LED driver (if run from 5V for extra range)</td><td>current-limits the IR LED</td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="note">
+    <b>Things to double check once you lay this out:</b> don't power the board from both USB and the buck at the same time unless your board's 3.3V pin has backfeed protection; keep every 100nF cap physically close to its pin, not just "on the rail"; and tie all grounds — buck, ESP32-S3, and every module — to one common point to keep RF noise out of the shared SPI bus.
+  </div>
+
+</div>
+</body>
+</html>
